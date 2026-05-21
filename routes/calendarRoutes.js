@@ -27,6 +27,7 @@ function validateEventPayload(body) {
 
   if (!body.title || !body.title.trim()) missing.push('title');
   if (!body.start_time) missing.push('start_time');
+
   if (!Array.isArray(body.assignee_ids) || body.assignee_ids.length === 0) {
     missing.push('assignee_ids');
   }
@@ -34,7 +35,6 @@ function validateEventPayload(body) {
   return missing;
 }
 
-/* TEST */
 router.get('/test', (req, res) => {
   res.json({
     success: true,
@@ -42,7 +42,6 @@ router.get('/test', (req, res) => {
   });
 });
 
-/* CATEGORY OPTIONS */
 router.get('/categories', (req, res) => {
   res.json({
     success: true,
@@ -87,7 +86,7 @@ router.get('/people', hrOnly, async (req, res) => {
   }
 });
 
-/* INTERN: GET MY ASSIGNED EVENTS */
+/* INTERN: GET EVENTS ASSIGNED TO THIS INTERN + ALL ASSIGNEES */
 router.get('/my-events', resolveUser, async (req, res) => {
   try {
     const { from, to } = req.query;
@@ -113,6 +112,17 @@ router.get('/my-events', resolveUser, async (req, res) => {
           profiles:created_by (
             full_name,
             email
+          ),
+          event_assignees (
+            status,
+            user_id,
+            profiles:user_id (
+              id,
+              full_name,
+              email,
+              role,
+              department
+            )
           )
         )
       `)
@@ -124,10 +134,23 @@ router.get('/my-events', resolveUser, async (req, res) => {
       .map((row) => {
         if (!row.calendar_events) return null;
 
+        const event = row.calendar_events;
+
+        const attendees = (event.event_assignees || [])
+          .map((assignment) => ({
+            id: assignment.profiles?.id || assignment.user_id,
+            name: assignment.profiles?.full_name || 'Unknown User',
+            email: assignment.profiles?.email || '',
+            role: assignment.profiles?.role || '',
+            department: assignment.profiles?.department || '',
+            status: assignment.status || 'pending'
+          }));
+
         return normalizeEvent({
-          ...row.calendar_events,
+          ...event,
           status: row.status,
-          remarks: row.remarks
+          remarks: row.remarks,
+          attendees
         });
       })
       .filter(Boolean);
@@ -150,7 +173,10 @@ router.get('/my-events', resolveUser, async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Failed to fetch calendar events.',
-      error: error.message
+      error: error.message,
+      details: error.details,
+      hint: error.hint,
+      code: error.code
     });
   }
 });
@@ -252,10 +278,15 @@ router.post('/events', hrOnly, async (req, res) => {
       event: normalizeEvent(event)
     });
   } catch (error) {
+    console.error('CREATE EVENT ERROR:', error);
+
     res.status(500).json({
       success: false,
       message: 'Failed to create event.',
-      error: error.message
+      error: error.message,
+      details: error.details,
+      hint: error.hint,
+      code: error.code
     });
   }
 });
@@ -400,15 +431,10 @@ router.delete('/events/:id', hrOnly, async (req, res) => {
       message: 'Event deleted successfully.'
     });
   } catch (error) {
-    console.error('CREATE EVENT ERROR:', error);
-
     res.status(500).json({
       success: false,
-      message: 'Failed to create event.',
-      error: error.message,
-      details: error.details,
-      hint: error.hint,
-      code: error.code
+      message: 'Failed to delete event.',
+      error: error.message
     });
   }
 });
