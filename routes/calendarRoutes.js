@@ -62,6 +62,60 @@ router.get('/categories', (req, res) => {
   });
 });
 
+/* PUBLIC: GET ALL EVENTS FOR INTERN CALENDAR */
+router.get('/all-events', async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from('calendar_events')
+      .select(`
+        *,
+        profiles:created_by (
+          full_name,
+          email
+        ),
+        event_assignees (
+          status,
+          user_id,
+          profiles:user_id (
+            id,
+            full_name,
+            email,
+            role,
+            department
+          )
+        )
+      `)
+      .order('start_time', { ascending: true });
+
+    if (error) throw error;
+
+    const events = (data || []).map(event => ({
+      ...event,
+      attendees: (event.event_assignees || []).map(a => ({
+        id: a.profiles?.id,
+        name: a.profiles?.full_name,
+        email: a.profiles?.email,
+        role: a.profiles?.role,
+        department: a.profiles?.department,
+        status: a.status
+      })),
+      color: CATEGORY_COLOR[event.category] || 'event-blue'
+    }));
+
+    res.json({
+      success: true,
+      events
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: 'Failed to fetch all calendar events.',
+      error: error.message
+    });
+  }
+});
+
 /* HR: GET PEOPLE / INTERNS */
 router.get('/people', hrOnly, async (req, res) => {
   try {
@@ -136,15 +190,14 @@ router.get('/my-events', resolveUser, async (req, res) => {
 
         const event = row.calendar_events;
 
-        const attendees = (event.event_assignees || [])
-          .map((assignment) => ({
-            id: assignment.profiles?.id || assignment.user_id,
-            name: assignment.profiles?.full_name || 'Unknown User',
-            email: assignment.profiles?.email || '',
-            role: assignment.profiles?.role || '',
-            department: assignment.profiles?.department || '',
-            status: assignment.status || 'pending'
-          }));
+        const attendees = (event.event_assignees || []).map((assignment) => ({
+          id: assignment.profiles?.id || assignment.user_id,
+          name: assignment.profiles?.full_name || 'Unknown User',
+          email: assignment.profiles?.email || '',
+          role: assignment.profiles?.role || '',
+          department: assignment.profiles?.department || '',
+          status: assignment.status || 'pending'
+        }));
 
         return normalizeEvent({
           ...event,
