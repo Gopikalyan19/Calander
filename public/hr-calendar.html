@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InternHub — HR Calendar Assignment</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fafaf8;
+      --surface: #ffffff;
+      --border: #e5e4df;
+      --border-strong: #c8c7c0;
+      --text-primary: #1a1a18;
+      --text-secondary: #6b6b66;
+      --text-muted: #9b9b94;
+      --accent: #1a1a18;
+      --accent-hover: #000000;
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+      --red-border: #fecaca;
+      --green: #16a34a;
+      --green-bg: #f0fdf4;
+      --blue-bg: #eff6ff;
+      --yellow-bg: #fefce8;
+      --purple-bg: #faf5ff;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      margin: 0;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+
+    #sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 240px;
+      height: 100%;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.25s ease;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-decoration: none;
+      gap: 10px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-link:hover { background: var(--bg); color: var(--text-primary); }
+    .nav-link.active { background: var(--accent); color: #fff; }
+    .nav-link .icon { width: 16px; text-align: center; }
+
+    header {
+      position: fixed;
+      top: 0;
+      left: 240px;
+      right: 0;
+      height: 56px;
+      z-index: 30;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+    }
+
+    main {
+      margin-left: 240px;
+      padding-top: 56px;
+      min-height: 100vh;
+      background: var(--bg);
+      width: calc(100% - 240px);
+    }
+
+    .page-wrap {
+      width: 100%;
+      max-width: 100%;
+      padding: 28px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .dropdown {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.07);
+      z-index: 100;
+      overflow: hidden;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-primary);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color .15s, background .15s;
+    }
+    .form-control:focus { border-color: var(--border-strong); background: #fff; }
+    textarea.form-control { min-height: 110px; resize: vertical; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all .15s;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-primary:hover { background: #000; }
+    .btn-ghost { background: transparent; color: var(--text-secondary); border-color: var(--border); }
+    .btn-ghost:hover { background: var(--bg); color: var(--text-primary); }
+    .btn-danger { background: transparent; color: var(--red); border-color: var(--red-border); }
+    .btn-danger:hover { background: var(--red-bg); }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-secondary);
+    }
+    .pill-green { background: var(--green-bg); color: var(--green); border-color: #bbf7d0; }
+    .pill-red { background: var(--red-bg); color: var(--red); border-color: var(--red-border); }
+    .pill-yellow { background: var(--yellow-bg); color: #854d0e; border-color: #fef08a; }
+    .pill-blue { background: var(--blue-bg); color: #1d4ed8; border-color: #bfdbfe; }
+    .pill-purple { background: var(--purple-bg); color: #7e22ce; border-color: #e9d5ff; }
+
+    .assignee-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: .15s;
+    }
+    .assignee-card:hover { background: var(--bg); border-color: var(--border-strong); }
+    .assignee-card input { accent-color: var(--accent); }
+
+    .entry-card {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 14px;
+      transition: .15s;
+    }
+    .entry-card:hover { background: var(--bg); }
+
+    .mono { font-family: 'DM Mono', monospace; }
+
+    @keyframes pulseDot { 0%,100%{opacity:1;} 50%{opacity:.4;} }
+    .pulse-dot { animation: pulseDot 2s ease-in-out infinite; }
+
+    @media (max-width: 1024px) {
+      #sidebar { transform: translateX(-100%); }
+      #sidebar.open { transform: translateX(0); }
+      header { left: 0; padding: 0 14px; }
+      main { margin-left: 0; width: 100%; }
+    }
+
+    @media (max-width: 640px) {
+      .page-wrap { padding: 18px 14px; }
+      .card { padding: 15px; }
+      .dropdown { width: calc(100vw - 28px) !important; right: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div id="mobileMenuOverlay" class="fixed inset-0 bg-black/40 z-40 hidden lg:hidden" onclick="toggleMobileSidebar()"></div>
+
+  <aside id="sidebar">
+    <div style="padding:20px 20px 16px; border-bottom:1px solid var(--border);">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:32px;height:32px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;">
+          <span style="color:#fff;font-weight:800;font-size:14px;">I</span>
+        </div>
+        <span style="font-weight:700;font-size:15px;color:var(--text-primary);">InternHub</span>
+      </div>
+    </div>
+
+    <div style="padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;">
+      <div style="width:34px;height:34px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:12px;">HR</div>
+      <div style="min-width:0;">
+        <div style="font-size:13px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">HR Manager</div>
+        <div style="font-size:11px;color:var(--text-muted);">Calendar Admin</div>
+      </div>
+    </div>
+
+    <nav style="padding:12px 12px;flex:1;overflow-y:auto;">
+      <div style="font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--text-muted);padding:0 8px 8px;text-transform:uppercase;">Menu</div>
+      <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;">
+        <li><a href="Intern-Dadhboard.html" class="nav-link"><span class="icon"><i class="fas fa-th-large" style="font-size:12px;"></i></span>Dashboard</a></li>
+        <li><a href="Interns-calender.html" class="nav-link"><span class="icon"><i class="fas fa-calendar" style="font-size:12px;"></i></span>Calendar</a></li>
+        <li><a href="Intern-Attendence.html" class="nav-link"><span class="icon"><i class="fas fa-calendar-check" style="font-size:12px;"></i></span>My Attendance</a></li>
+        <li><a href="Intern-Report-page.html" class="nav-link"><span class="icon"><i class="fas fa-file-alt" style="font-size:12px;"></i></span>My Reports</a></li>
+        <li><a href="Intern-Performance.html" class="nav-link"><span class="icon"><i class="fas fa-chart-line" style="font-size:12px;"></i></span>My Performance</a></li>
+        <li><a href="Intern-Document-page.html" class="nav-link"><span class="icon"><i class="fas fa-folder" style="font-size:12px;"></i></span>My Documents</a></li>
+        <li><a href="#" class="nav-link active"><span class="icon"><i class="fas fa-user-clock" style="font-size:12px;"></i></span>HR Assignments</a></li>
+      </ul>
+    </nav>
+
+    <div style="padding:14px 16px;border-top:1px solid var(--border);">
+      <p style="font-size:11px;color:var(--text-muted);line-height:1.6;font-style:italic;margin:0;">Assign meetings, tasks, reviews, and deadlines with clear ownership.</p>
+    </div>
+  </aside>
+
+  <header>
+    <button class="lg:hidden" onclick="toggleMobileSidebar()" style="margin-right:12px;padding:6px;border-radius:6px;border:none;background:none;cursor:pointer;color:var(--text-secondary);">
+      <i class="fas fa-bars" style="font-size:15px;"></i>
+    </button>
+
+    <div class="lg:hidden" style="display:flex;align-items:center;gap:8px;margin-right:auto;">
+      <div style="width:28px;height:28px;background:var(--accent);border-radius:6px;display:flex;align-items:center;justify-content:center;">
+        <span style="color:#fff;font-weight:800;font-size:12px;">I</span>
+      </div>
+      <span style="font-weight:700;font-size:14px;">InternHub</span>
+    </div>
+
+    <div class="hidden lg:flex" style="flex:1;max-width:380px;position:relative;">
+      <i class="fas fa-search" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--text-muted);pointer-events:none;"></i>
+      <input id="headerSearch" type="text" placeholder="Search assigned entries..." class="form-control" style="padding-left:34px;" oninput="filterRecentEntries(this.value)" />
+    </div>
+
+    <div style="display:flex;align-items:center;gap:8px;margin-left:auto;">
+      <a href="Interns-calender.html" class="btn btn-ghost hidden sm:inline-flex"><i class="fas fa-calendar"></i> Open Intern Calendar</a>
+
+      <div style="position:relative;">
+        <button id="notificationBtn" class="btn btn-ghost" style="padding:8px 10px;position:relative;" onclick="toggleDropdown('notificationDropdown')">
+          <i class="fas fa-bell" style="font-size:13px;"></i>
+          <span class="pulse-dot" style="position:absolute;top:6px;right:7px;width:6px;height:6px;background:var(--red);border-radius:50%;border:1.5px solid var(--surface);"></span>
+        </button>
+        <div id="notificationDropdown" class="dropdown hidden" style="width:300px;">
+          <div style="padding:12px 14px;border-bottom:1px solid var(--border);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;">Notifications</div>
+          <div style="padding:12px 14px;border-bottom:1px solid var(--border);">
+            <p style="font-size:13px;margin:0 0 2px;color:var(--text-primary);">Calendar assignment panel is active</p>
+            <p style="font-size:11px;color:var(--text-muted);margin:0;">Use HR email before assigning entries.</p>
+          </div>
+          <div style="padding:12px 14px;">
+            <p style="font-size:13px;margin:0 0 2px;color:var(--text-primary);">Recent entries refresh available</p>
+            <p style="font-size:11px;color:var(--text-muted);margin:0;">Click refresh to sync latest assignments.</p>
+          </div>
+        </div>
+      </div>
+
+      <div style="position:relative;">
+        <button id="profileBtn" class="btn btn-ghost" onclick="toggleDropdown('profileDropdown')" style="padding:5px 10px 5px 5px;">
+          <div style="width:28px;height:28px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:800;">HR</div>
+          <span class="hidden lg:block" style="font-size:13px;font-weight:600;color:var(--text-primary);">HR</span>
+          <i class="fas fa-chevron-down" style="font-size:10px;color:var(--text-muted);"></i>
+        </button>
+        <div id="profileDropdown" class="dropdown hidden" style="width:190px;">
+          <div style="padding:12px 14px;border-bottom:1px solid var(--border);">
+            <p style="font-size:13px;font-weight:600;margin:0 0 2px;color:var(--text-primary);">HR Manager</p>
+            <p style="font-size:11px;color:var(--text-muted);margin:0;">Calendar Admin</p>
+          </div>
+          <div style="padding:6px;">
+            <a href="login.html" style="display:flex;align-items:center;gap:8px;padding:8px;border-radius:6px;font-size:13px;color:var(--red);text-decoration:none;"><i class="fas fa-sign-out-alt" style="width:14px;font-size:11px;"></i>Logout</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-wrap">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;">
+        <div>
+          <p style="font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);margin:0 0 6px;">InternHub</p>
+          <h1 style="font-size:24px;font-weight:800;color:var(--text-primary);margin:0 0 5px;">HR Calendar Assignment Panel</h1>
+          <p style="font-size:13px;color:var(--text-secondary);margin:0;">Create meetings, tasks, deadlines, and reviews for selected interns.</p>
+        </div>
+        <div style="font-size:12px;color:var(--text-muted);" class="mono" id="headerDate"></div>
+      </div>
+
+      <section class="card" style="margin-bottom:18px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+          <div>
+            <h2 style="font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;margin:0;color:var(--text-primary);">HR Access</h2>
+            <p style="font-size:12px;color:var(--text-muted);margin:4px 0 0;">Use your HR email to authenticate assignment actions in local/backend testing.</p>
+          </div>
+          <span class="pill pill-blue"><i class="fas fa-shield-alt" style="font-size:10px;margin-right:6px;"></i>HR Only</span>
+        </div>
+        <div style="display:grid;grid-template-columns:minmax(220px,1fr) auto auto;gap:10px;align-items:end;" class="access-grid">
+          <label>
+            <span class="form-label">HR Email</span>
+            <input id="hrEmail" class="form-control" value="hr@innerwhispers.in" placeholder="HR email" />
+          </label>
+          <button onclick="saveHrEmail()" class="btn btn-primary"><i class="fas fa-save"></i> Save HR Email</button>
+          <button onclick="loadPeople()" class="btn btn-ghost"><i class="fas fa-users"></i> Load Interns</button>
+        </div>
+        <p id="accessStatus" style="font-size:12px;color:var(--text-muted);margin:12px 0 0;"></p>
+      </section>
+
+      <section style="display:grid;grid-template-columns:minmax(0,1.1fr) minmax(340px,.9fr);gap:18px;align-items:start;" class="assignment-grid">
+        <form id="eventForm" class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:12px;flex-wrap:wrap;">
+            <div>
+              <h2 style="font-size:15px;font-weight:800;color:var(--text-primary);margin:0;">Create New Calendar Entry</h2>
+              <p style="font-size:12px;color:var(--text-muted);margin:4px 0 0;">Add one entry and assign it to one or many interns.</p>
+            </div>
+            <span class="pill pill-purple">Assignment Form</span>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;" class="form-grid">
+            <label style="grid-column:1/-1;">
+              <span class="form-label">Title *</span>
+              <input id="title" required class="form-control" placeholder="Weekly Review Meeting / Frontend Task" />
+            </label>
+
+            <label>
+              <span class="form-label">Type *</span>
+              <select id="eventType" class="form-control">
+                <option value="meeting">Meeting</option>
+                <option value="task">Task</option>
+                <option value="deadline">Deadline</option>
+                <option value="review">Review</option>
+              </select>
+            </label>
+
+            <label>
+              <span class="form-label">Category *</span>
+              <select id="category" class="form-control">
+                <option value="planning">Planning & Discussions</option>
+                <option value="research">Research Work</option>
+                <option value="build" selected>Dashboard Build</option>
+                <option value="review">Review & Testing</option>
+                <option value="docs">Documentation</option>
+                <option value="reminders">Deadlines & Reminders</option>
+              </select>
+            </label>
+
+            <label>
+              <span class="form-label">Start Date & Time *</span>
+              <input id="startTime" type="datetime-local" required class="form-control" />
+            </label>
+
+            <label>
+              <span class="form-label">End Date & Time</span>
+              <input id="endTime" type="datetime-local" class="form-control" />
+            </label>
+
+            <label>
+              <span class="form-label">Priority</span>
+              <select id="priority" class="form-control">
+                <option value="low">Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+                <option value="urgent">Urgent</option>
+              </select>
+            </label>
+
+            <label>
+              <span class="form-label">Location / Platform</span>
+              <input id="location" class="form-control" placeholder="Google Meet / Teams / Office" />
+            </label>
+
+            <label style="grid-column:1/-1;">
+              <span class="form-label">Meeting Link</span>
+              <input id="meetingLink" type="url" class="form-control" placeholder="https://meet.google.com/..." />
+            </label>
+
+            <label style="grid-column:1/-1;">
+              <span class="form-label">Description / Work Instructions</span>
+              <textarea id="description" rows="4" class="form-control" placeholder="Explain the task, agenda, expected output, deadline notes..."></textarea>
+            </label>
+          </div>
+
+          <div style="margin-top:18px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:10px;">
+              <span class="form-label" style="margin:0;">Assign To *</span>
+              <button type="button" onclick="selectAllInterns()" style="border:none;background:none;color:var(--text-primary);font-size:12px;font-weight:800;text-decoration:underline;cursor:pointer;">Select all interns</button>
+            </div>
+            <div id="peopleList" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:250px;overflow-y:auto;border:1px solid var(--border);border-radius:12px;padding:10px;background:var(--bg);" class="people-grid">
+              <p style="font-size:13px;color:var(--text-muted);margin:0;">Click “Load Interns”.</p>
+            </div>
+          </div>
+
+          <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-primary" type="submit"><i class="fas fa-plus-circle"></i> Create & Assign</button>
+            <button type="button" onclick="resetForm()" class="btn btn-ghost"><i class="fas fa-rotate-left"></i> Reset</button>
+          </div>
+          <p id="formStatus" style="margin:14px 0 0;font-size:13px;font-weight:700;"></p>
+        </form>
+
+        <aside class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;">
+            <div>
+              <h2 style="font-size:15px;font-weight:800;color:var(--text-primary);margin:0;">Recent Entries</h2>
+              <p style="font-size:12px;color:var(--text-muted);margin:4px 0 0;">Latest assigned meetings and tasks.</p>
+            </div>
+            <button onclick="loadEvents()" class="btn btn-ghost" style="padding:7px 10px;"><i class="fas fa-sync-alt"></i> Refresh</button>
+          </div>
+          <div id="eventsList" style="display:flex;flex-direction:column;gap:10px;max-height:690px;overflow-y:auto;">
+            <p style="font-size:13px;color:var(--text-muted);margin:0;">Recent assigned meetings/tasks will appear here.</p>
+          </div>
+        </aside>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const API_BASE_URL = window.INTERNHUB_API_BASE_URL || 'http://localhost:5000';
+    let cachedEvents = [];
+
+    document.getElementById('headerDate').textContent = new Date().toLocaleDateString('en-IN', {
+      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+    });
+
+    function toggleMobileSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('mobileMenuOverlay').classList.toggle('hidden');
+    }
+
+    function toggleDropdown(id) {
+      ['notificationDropdown','profileDropdown'].forEach(dropId => {
+        if (dropId !== id) document.getElementById(dropId)?.classList.add('hidden');
+      });
+      document.getElementById(id)?.classList.toggle('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#notificationBtn') && !e.target.closest('#notificationDropdown')) {
+        document.getElementById('notificationDropdown')?.classList.add('hidden');
+      }
+      if (!e.target.closest('#profileBtn') && !e.target.closest('#profileDropdown')) {
+        document.getElementById('profileDropdown')?.classList.add('hidden');
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 1024) {
+        document.getElementById('sidebar').classList.remove('open');
+        document.getElementById('mobileMenuOverlay').classList.add('hidden');
+      }
+    });
+
+    function getHrEmail() {
+      return localStorage.getItem('hrEmail') || document.getElementById('hrEmail').value.trim() || 'hr@innerwhispers.in';
+    }
+
+    function headers() {
+      return {
+        'Content-Type': 'application/json',
+        'x-user-email': getHrEmail()
+      };
+    }
+
+    function saveHrEmail() {
+      localStorage.setItem('hrEmail', document.getElementById('hrEmail').value.trim());
+      document.getElementById('accessStatus').textContent = `Using HR email: ${getHrEmail()}`;
+    }
+
+    async function api(path, options = {}) {
+      const res = await fetch(`${API_BASE_URL}${path}`, {
+        ...options,
+        headers: { ...headers(), ...(options.headers || {}) }
+      });
+      const text = await res.text();
+      let json;
+      try {
+        json = JSON.parse(text);
+      } catch {
+        throw new Error(`Backend returned non-JSON. Check API_BASE_URL. Response: ${text.slice(0, 120)}`);
+      }
+      if (!res.ok || json.success === false) throw new Error(json.message || 'Request failed');
+      return json;
+    }
+
+    async function loadPeople() {
+      const container = document.getElementById('peopleList');
+      try {
+        saveHrEmail();
+        container.innerHTML = `<p style="font-size:13px;color:var(--text-muted);margin:0;">Loading interns...</p>`;
+        const data = await api('/api/calendar/people');
+        const people = (data.people || []).filter(p => p.role !== 'hr' && p.role !== 'admin');
+        container.innerHTML = people.map(p => `
+          <label class="assignee-card">
+            <input type="checkbox" class="assignee" value="${escapeHtml(p.id)}">
+            <span style="min-width:0;">
+              <span style="display:block;font-size:13px;font-weight:800;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(p.full_name || 'Unnamed')}</span>
+              <span style="display:block;font-size:11px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(p.email || 'No email')} • ${escapeHtml(p.department || 'No department')}</span>
+            </span>
+          </label>
+        `).join('') || '<p style="font-size:13px;color:var(--text-muted);margin:0;">No interns found. Add interns in profiles table.</p>';
+        await loadEvents();
+      } catch (error) {
+        container.innerHTML = `<p style="font-size:13px;color:var(--red);margin:0;">${escapeHtml(error.message)}</p>`;
+      }
+    }
+
+    function selectAllInterns() {
+      document.querySelectorAll('.assignee').forEach(cb => cb.checked = true);
+    }
+
+    function toIsoOrNull(value) {
+      return value ? new Date(value).toISOString() : null;
+    }
+
+    document.getElementById('eventForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const assignee_ids = [...document.querySelectorAll('.assignee:checked')].map(cb => cb.value);
+      if (!assignee_ids.length) {
+        setStatus('Please select at least one intern.', 'error');
+        return;
+      }
+
+      const payload = {
+        title: document.getElementById('title').value.trim(),
+        event_type: document.getElementById('eventType').value,
+        category: document.getElementById('category').value,
+        start_time: toIsoOrNull(document.getElementById('startTime').value),
+        end_time: toIsoOrNull(document.getElementById('endTime').value),
+        priority: document.getElementById('priority').value,
+        location: document.getElementById('location').value.trim(),
+        meeting_link: document.getElementById('meetingLink').value.trim(),
+        description: document.getElementById('description').value.trim(),
+        assignee_ids
+      };
+
+      try {
+        setStatus('Creating entry...', 'neutral');
+        const result = await api('/api/calendar/events', {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        setStatus(result.message || 'Calendar entry created successfully.', 'success');
+        resetForm(false);
+        await loadEvents();
+      } catch (error) {
+        setStatus(error.message, 'error');
+      }
+    });
+
+    function setStatus(message, type) {
+      const el = document.getElementById('formStatus');
+      el.textContent = message;
+      el.style.color = type === 'success' ? 'var(--green)' : type === 'error' ? 'var(--red)' : 'var(--text-secondary)';
+    }
+
+    function resetForm(clearStatus = true) {
+      document.getElementById('eventForm').reset();
+      document.getElementById('eventType').value = 'meeting';
+      document.getElementById('category').value = 'build';
+      document.getElementById('priority').value = 'medium';
+      document.querySelectorAll('.assignee').forEach(cb => cb.checked = false);
+      if (clearStatus) setStatus('', 'neutral');
+    }
+
+    async function loadEvents() {
+      const list = document.getElementById('eventsList');
+      try {
+        list.innerHTML = `<p style="font-size:13px;color:var(--text-muted);margin:0;">Loading entries...</p>`;
+        const data = await api('/api/calendar/events');
+        cachedEvents = data.events || [];
+        renderEvents(cachedEvents);
+      } catch (error) {
+        list.innerHTML = `<p style="font-size:13px;color:var(--red);margin:0;">${escapeHtml(error.message)}</p>`;
+      }
+    }
+
+    function renderEvents(events) {
+      const list = document.getElementById('eventsList');
+      list.innerHTML = events.slice(0, 25).map(event => {
+        const assignees = (event.event_assignees || []).map(a => a.profiles?.full_name).filter(Boolean).join(', ');
+        const priorityClass = event.priority === 'urgent' || event.priority === 'high' ? 'pill-red' : event.priority === 'medium' ? 'pill-yellow' : 'pill-green';
+        return `
+          <div class="entry-card">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+              <div style="min-width:0;">
+                <h3 style="font-size:13px;font-weight:800;color:var(--text-primary);margin:0 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(event.title || 'Untitled Entry')}</h3>
+                <p style="font-size:11px;color:var(--text-muted);margin:0;" class="mono">${formatDateTime(event.start_time)} • ${escapeHtml(event.event_type || 'entry')} • ${escapeHtml(event.category || 'general')}</p>
+              </div>
+              <span class="pill ${priorityClass}">${escapeHtml(event.priority || 'medium')}</span>
+            </div>
+            <p style="font-size:12px;color:var(--text-secondary);margin:10px 0 0;">Assigned: ${escapeHtml(assignees || '—')}</p>
+            ${event.description ? `<p style="font-size:12px;color:var(--text-muted);margin:8px 0 0;line-height:1.5;">${escapeHtml(event.description).slice(0,160)}</p>` : ''}
+            <div style="display:flex;justify-content:flex-end;margin-top:10px;">
+              <button onclick="deleteEvent('${escapeHtml(event.id)}')" class="btn btn-danger" style="padding:6px 10px;"><i class="fas fa-trash"></i> Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('') || '<p style="font-size:13px;color:var(--text-muted);margin:0;">No events yet.</p>';
+    }
+
+    function filterRecentEntries(query) {
+      const q = (query || '').toLowerCase().trim();
+      if (!q) return renderEvents(cachedEvents);
+      renderEvents(cachedEvents.filter(event => {
+        const assignees = (event.event_assignees || []).map(a => a.profiles?.full_name).filter(Boolean).join(' ');
+        return [event.title, event.event_type, event.category, event.priority, event.description, assignees]
+          .filter(Boolean).join(' ').toLowerCase().includes(q);
+      }));
+    }
+
+    async function deleteEvent(id) {
+      if (!confirm('Delete this calendar entry?')) return;
+      try {
+        await api(`/api/calendar/events/${id}`, { method: 'DELETE' });
+        await loadEvents();
+      } catch (error) {
+        alert(error.message);
+      }
+    }
+
+    function formatDateTime(value) {
+      if (!value) return 'No date';
+      try {
+        return new Date(value).toLocaleString('en-IN', {
+          day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+      } catch { return value; }
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('hrEmail').value = getHrEmail();
+      document.getElementById('accessStatus').textContent = `Using HR email: ${getHrEmail()}`;
+      loadPeople();
+    });
+  </script>
+
+  <style>
+    @media (max-width: 900px) {
+      .assignment-grid { grid-template-columns: 1fr !important; }
+      .access-grid { grid-template-columns: 1fr !important; }
+    }
+    @media (max-width: 680px) {
+      .form-grid { grid-template-columns: 1fr !important; }
+      .people-grid { grid-template-columns: 1fr !important; }
+    }
+  </style>
+</body>
+</html>
